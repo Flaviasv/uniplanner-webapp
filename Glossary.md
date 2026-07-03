@@ -1,8 +1,10 @@
-# Database Layer Glossary - UniPlanner
+# Method Glossary - UniPlanner
 
 **Package:** `uniplanner`
 
 ---
+
+# Data Layer (Flavia)
 
 ## DatabaseConnection.java
 
@@ -106,3 +108,60 @@
 | `deleteTask()` | `int taskId` | Deletes a task by its ID | `boolean` |
 
 ---
+
+# Business Logic Layer (Tom)
+
+
+---
+
+# Presentation Layer (Hassan)
+
+## AppStartupListener.java
+
+| Method | Parameters | Description | Returns |
+|--------|------------|-------------|---------|
+| `contextInitialized()` | `ServletContextEvent sce` | Runs on server startup; calls `DatabaseConnection.createTables()` to ensure `users`/`tasks` tables exist | `void` |
+| `contextDestroyed()` | `ServletContextEvent sce` | Runs on server shutdown; logs shutdown message | `void` |
+
+---
+
+## LoginServlet.java
+
+| Method | Parameters | Description | Returns |
+|--------|------------|-------------|---------|
+| `doGet()` | `HttpServletRequest, HttpServletResponse` | Forwards to `login.jsp` | `void` |
+| `doPost()` | `HttpServletRequest, HttpServletResponse` | Authenticates via `UserService.loginUser()`; on success stores `User` in session and redirects to `/dashboard`, on failure re-shows login with an error | `void` |
+
+---
+
+## RegisterServlet.java
+
+| Method | Parameters | Description | Returns |
+|--------|------------|-------------|---------|
+| `doGet()` | `HttpServletRequest, HttpServletResponse` | Forwards to `register.jsp` | `void` |
+| `doPost()` | `HttpServletRequest, HttpServletResponse` | Creates a new `User` via `UserService.registerUser()`; redirects to `/login` with a success message, or re-shows the form with an error | `void` |
+
+---
+
+## LogoutServlet.java
+
+| Method | Parameters | Description | Returns |
+|--------|------------|-------------|---------|
+| `doGet()` | `HttpServletRequest, HttpServletResponse` | Invalidates the session and redirects to `/login` | `void` |
+
+---
+
+## DashboardServlet.java
+
+| Method | Parameters | Description | Returns |
+|--------|------------|-------------|---------|
+| `doGet()` | `HttpServletRequest, HttpServletResponse` | Verifies the user is logged in (redirects to `/login` if not); loads the user's tasks via `TaskService.getTasksByUserId()`; forwards to `dashboard.jsp` for calendar + Kanban rendering | `void` |
+
+---
+
+## TaskServlet.java
+
+| Method | Parameters | Description | Returns |
+|--------|------------|-------------|---------|
+| `doGet()` | `HttpServletRequest, HttpServletResponse` | Routes by `action` param: `edit` → loads the task and forwards to `edittask.jsp`; `add` → forwards to blank `addtask.jsp`; otherwise redirects to `/dashboard` | `void` |
+| `doPost()` | `HttpServletRequest, HttpServletResponse` | Routes by `action` param: `add` → builds a `Task` and calls `TaskService.addTask()`; `edit` → calls `TaskService.updateTask()`; `delete` → calls `TaskService.deleteTask(taskId, userId)`; `updateStatus` → quick status change for Kanban buttons, also via `updateTask()` | `void` |
