@@ -131,7 +131,7 @@ return input == null || input.trim().isEmpty();}
     	}
     	
     	
-        String sql = "UPDATE tasks SET title = ?, dueDate = ?, priority = ?, status = ?, course = ? WHERE id = ?";
+        String sql = "UPDATE tasks SET title = ?, dueDate = ?, priority = ?, status = ?, course = ? WHERE id = ? AND userId = ?";
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
             
