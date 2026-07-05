@@ -109,9 +109,8 @@ public class TaskServlet extends HttpServlet {
             taskService.updateTask(updatedTask);
 
         } else if ("delete".equals(action)) {
-            // Delete Task, requires both taskId and userId for security
             int taskId = Integer.parseInt(request.getParameter("id"));
-            taskService.deleteTask(taskId, user.getId());
+            taskService.deleteTask(taskId);
 
         } else if ("updateStatus".equals(action)) {
             // quick status update (from Kanban drag or button)
