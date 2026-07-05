@@ -13,6 +13,8 @@
 	</classpathentry>
 	<classpathentry kind="con" path="org.eclipse.jst.j2ee.internal.web.container"/>
 	<classpathentry kind="con" path="org.eclipse.jst.j2ee.internal.module.container"/>
-	<classpathentry kind="lib" path="C:/Users/flavi/Desktop/College/OOP + DP/hsqldb-2.7.4/hsqldb-2.7.4/hsqldb/lib/hsqldb.jar"/>
+	<classpathentry kind="lib" path="src/main/webapp/WEB-INF/lib/hsqldb-2.7.4.jar"/>
 	<classpathentry kind="output" path="build/classes"/>
+ <classpathentry kind=lib path=src/main/webapp/WEB-INF/lib/hsqldb-2.7.4.jar/>
 </classpath>
+
