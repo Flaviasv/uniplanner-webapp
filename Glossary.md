@@ -111,7 +111,22 @@
 
 # Business Logic Layer (Tom)
 
+| Method | Parameters | Description | Returns |
+|---|---|---|---|
+| `findByEmail()` | `String email` | Searches for an existing user by email. Used to prevent duplicate email registration. | `User` or `null` |
+| `hashPassword()` | `String password` | Converts a plaintext password into a SHA-256 hashed password before storage or comparison. | `String` |
+| `isBlank()` | `String value` | Checks whether a submitted text field is null or empty after trimming whitespace. Used during validation. | `boolean` |
+| `validateUser()` | `User user` | Validates user registration data before the account is saved. Checks that required fields are present and that the user data follows expected rules. | `boolean` |
 
+---
+
+## TaskService.java
+
+| Method | Parameters | Description | Returns |
+|---|---|---|---|
+| `validateTask()` | `Task task` | Checks that a task has valid required fields before it can be added or updated. | `boolean` |
+| `isValidPriority()` | `String priority` | Confirms that the task priority is limited to `High`, `Medium`, or `Low`. | `boolean` |
+| `isValidStatus()` | `String status` | Confirms that the task status is limited to `To Do`, `In Progress`, or `Completed`. | `boolean` |
 ---
 
 # Presentation Layer (Hassan)
