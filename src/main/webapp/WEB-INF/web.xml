@@ -6,12 +6,10 @@
 
     <display-name>UniPlannerWebApp</display-name>
 
-    <!-- Sends users to login page by default -->
     <welcome-file-list>
         <welcome-file>login.jsp</welcome-file>
     </welcome-file-list>
 
-    <!-- App Startup Listener -->
     <listener>
         <listener-class>uniplanner.AppStartupListener</listener-class>
     </listener>

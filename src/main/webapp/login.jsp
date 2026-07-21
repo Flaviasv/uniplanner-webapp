@@ -1,122 +1,84 @@
+<%@ page contentType="text/html; charset=UTF-8" %>
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-    <meta charset="UTF-8">
     <title>UniPlanner - Login</title>
     <style>
         body {
             font-family: Arial, sans-serif;
-            background-color: #f0f4f8;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            margin: 0;
+            background-color: #eeeeee;
         }
-        .card {
-            background: white;
-            padding: 40px;
-            border-radius: 10px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-            width: 360px;
+        .box {
+            width: 300px;
+            margin: 80px auto;
+            background-color: white;
+            border: 1px solid #999999;
+            padding: 20px;
         }
-        h1 {
+        h2 {
             text-align: center;
-            color: #2c3e50;
-            margin-bottom: 8px;
-        }
-        p.subtitle {
-            text-align: center;
-            color: #7f8c8d;
-            margin-bottom: 24px;
-            font-size: 14px;
         }
         label {
-            display: block;
-            margin-bottom: 4px;
             font-weight: bold;
-            color: #2c3e50;
-            font-size: 14px;
         }
         input[type="text"], input[type="password"] {
             width: 100%;
-            padding: 10px;
-            margin-bottom: 16px;
-            border: 1px solid #ccc;
-            border-radius: 6px;
+            padding: 6px;
+            margin-top: 4px;
+            margin-bottom: 12px;
             box-sizing: border-box;
-            font-size: 14px;
         }
-        button {
+        input[type="submit"] {
             width: 100%;
-            padding: 12px;
-            background-color: #3498db;
+            padding: 8px;
+            background-color: #336699;
             color: white;
             border: none;
-            border-radius: 6px;
-            font-size: 16px;
-            cursor: pointer;
         }
-        button:hover { background-color: #2980b9; }
         .error {
-            background-color: #fdecea;
-            color: #c0392b;
-            padding: 10px;
-            border-radius: 6px;
-            margin-bottom: 16px;
-            font-size: 14px;
+            color: red;
+            margin-bottom: 10px;
         }
-        .success {
-            background-color: #eafaf1;
-            color: #1e8449;
-            padding: 10px;
-            border-radius: 6px;
-            margin-bottom: 16px;
-            font-size: 14px;
+        .msg {
+            color: green;
+            margin-bottom: 10px;
         }
-        .register-link {
+        .link {
             text-align: center;
-            margin-top: 16px;
-            font-size: 14px;
-            color: #7f8c8d;
+            margin-top: 12px;
         }
-        .register-link a { color: #3498db; text-decoration: none; }
     </style>
-    <script>
-        window.onload = function() {
-            const params = new URLSearchParams(window.location.search);
-            if (params.get('registered') === 'true') {
-                document.getElementById('successMsg').style.display = 'block';
-            }
-        };
-    </script>
 </head>
 <body>
-    <div class="card">
-        <h1>UniPlanner</h1>
-        <p class="subtitle">Student Deadline Tracker</p>
+    <div class="box">
+        <h2>UniPlanner Login</h2>
 
-        <div id="successMsg" class="success" style="display:none;">
-            Account created successfully! Please log in.
-        </div>
+        <%
+            String registered = request.getParameter("registered");
+            if (registered != null && registered.equals("true")) {
+        %>
+            <p class="msg">Account created. Please log in.</p>
+        <% } %>
 
-        <% String error = (String) request.getAttribute("error");
-           if (error != null) { %>
-            <div class="error"><%= error %></div>
+        <%
+            String error = (String) request.getAttribute("error");
+            if (error != null) {
+        %>
+            <p class="error"><%= error %></p>
         <% } %>
 
         <form action="login" method="post">
-            <label for="username">Username</label>
-            <input type="text" id="username" name="username" placeholder="Enter your username" required>
+            <label>Username</label>
+            <input type="text" name="username" required>
 
-            <label for="password">Password</label>
-            <input type="password" id="password" name="password" placeholder="Enter your password" required>
+            <label>Password</label>
+            <input type="password" name="password" required>
 
-            <button type="submit">Log In</button>
+            <input type="submit" value="Log In">
         </form>
 
-        <div class="register-link">
-            Don't have an account? <a href="register.jsp">Register here</a>
+        <div class="link">
+            <a href="register.jsp">Register new account</a>
         </div>
     </div>
 </body>

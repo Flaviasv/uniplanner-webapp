@@ -135,8 +135,8 @@
 
 | Method | Parameters | Description | Returns |
 |--------|------------|-------------|---------|
-| `contextInitialized()` | `ServletContextEvent sce` | Runs on server startup; calls `DatabaseConnection.createTables()` to ensure `users`/`tasks` tables exist | `void` |
-| `contextDestroyed()` | `ServletContextEvent sce` | Runs on server shutdown; logs shutdown message | `void` |
+| `contextInitialized()` | `ServletContextEvent event` | Runs when the app starts. Calls `DatabaseConnection.createTables()` so the tables exist. | `void` |
+| `contextDestroyed()` | `ServletContextEvent event` | Runs when the app shuts down. Nothing needed here. | `void` |
 
 ---
 
@@ -144,8 +144,8 @@
 
 | Method | Parameters | Description | Returns |
 |--------|------------|-------------|---------|
-| `doGet()` | `HttpServletRequest, HttpServletResponse` | Forwards to `login.jsp` | `void` |
-| `doPost()` | `HttpServletRequest, HttpServletResponse` | Authenticates via `UserService.loginUser()`; on success stores `User` in session and redirects to `/dashboard`, on failure re-shows login with an error | `void` |
+| `doGet()` | `HttpServletRequest, HttpServletResponse` | Forwards to `login.jsp`. | `void` |
+| `doPost()` | `HttpServletRequest, HttpServletResponse` | Gets the username and password and calls `UserService.loginUser()`. If it returns a user, saves it in the session and redirects to `/dashboard`. If not, shows the login page again with an error. | `void` |
 
 ---
 
@@ -153,8 +153,8 @@
 
 | Method | Parameters | Description | Returns |
 |--------|------------|-------------|---------|
-| `doGet()` | `HttpServletRequest, HttpServletResponse` | Forwards to `register.jsp` | `void` |
-| `doPost()` | `HttpServletRequest, HttpServletResponse` | Creates a new `User` via `UserService.registerUser()`; redirects to `/login` with a success message, or re-shows the form with an error | `void` |
+| `doGet()` | `HttpServletRequest, HttpServletResponse` | Forwards to `register.jsp`. | `void` |
+| `doPost()` | `HttpServletRequest, HttpServletResponse` | Builds a `User` from the form and calls `UserService.registerUser()`. If it works, redirects to the login page with a success message. If not, shows the register page again with an error. | `void` |
 
 ---
 
@@ -162,7 +162,7 @@
 
 | Method | Parameters | Description | Returns |
 |--------|------------|-------------|---------|
-| `doGet()` | `HttpServletRequest, HttpServletResponse` | Invalidates the session and redirects to `/login` | `void` |
+| `doGet()` | `HttpServletRequest, HttpServletResponse` | Invalidates the session and redirects to the login page. | `void` |
 
 ---
 
@@ -170,7 +170,7 @@
 
 | Method | Parameters | Description | Returns |
 |--------|------------|-------------|---------|
-| `doGet()` | `HttpServletRequest, HttpServletResponse` | Verifies the user is logged in (redirects to `/login` if not); loads the user's tasks via `TaskService.getTasksByUserId()`; forwards to `dashboard.jsp` for calendar + Kanban rendering | `void` |
+| `doGet()` | `HttpServletRequest, HttpServletResponse` | Checks that a user is in the session, otherwise redirects to `/login`. Loads the user's tasks with `TaskService.getTasksByUserId()` and forwards to `dashboard.jsp`. | `void` |
 
 ---
 
@@ -178,5 +178,5 @@
 
 | Method | Parameters | Description | Returns |
 |--------|------------|-------------|---------|
-| `doGet()` | `HttpServletRequest, HttpServletResponse` | Routes by `action` param: `edit` → loads the task and forwards to `edittask.jsp`; `add` → forwards to blank `addtask.jsp`; otherwise redirects to `/dashboard` | `void` |
-| `doPost()` | `HttpServletRequest, HttpServletResponse` | Routes by `action` param: `add` → builds a `Task` and calls `TaskService.addTask()`; `edit` → calls `TaskService.updateTask()`; `delete` → calls `TaskService.deleteTask(taskId, userId)`; `updateStatus` → quick status change for Kanban buttons, also via `updateTask()` | `void` |
+| `doGet()` | `HttpServletRequest, HttpServletResponse` | Checks the user is logged in. Looks at the `action` parameter. If it is `add` it shows `addtask.jsp`. If it is `edit` it finds the task and shows `edittask.jsp`. Otherwise it redirects to `/dashboard`. | `void` |
+| `doPost()` | `HttpServletRequest, HttpServletResponse` | Checks the user is logged in. Looks at the `action` parameter. `add` builds a `Task` and calls `TaskService.addTask()`. `edit` calls `TaskService.updateTask()`. `delete` calls `TaskService.deleteTask()`. `updateStatus` changes the status and saves it with `updateTask()`. After the action it redirects to `/dashboard`. | `void` |
