@@ -45,13 +45,19 @@ public class UserService {
 			return null;
 		}
 		String sql = "SELECT * FROM users WHERE email = ?";
-		try (Connection conn = DatabaseConnection.getConnection();PreparedStatement pstmt = conn.prepareStatement(sql)){
+		// Using DatabaseConnection.getInstance().getConnection() to make sure connection is a singleton
+		try (Connection conn = DatabaseConnection.getInstance().getConnection();
+		     PreparedStatement pstmt = conn.prepareStatement(sql)){
 			pstmt.setString(1, email);
 			ResultSet rs = pstmt.executeQuery();
 			if(rs.next()) {
-				return new User(rs.getInt("id"),rs.getString("username"),rs.getString("password"),rs.getString("email"));}}catch(SQLException e) {
-System.out.println("Error finding user by email: " + e.getMessage());}
-		return null;}
+				return new User(rs.getInt("id"),rs.getString("username"),rs.getString("password"),rs.getString("email"));
+			}
+		} catch(SQLException e) {
+			System.out.println("Error finding user by email: " + e.getMessage());
+		}
+		return null;
+	}
 			
 	public String hashPassword(String password) {
 		if(isBlank(password)) {
@@ -64,14 +70,16 @@ System.out.println("Error finding user by email: " + e.getMessage());}
 			for (byte b : hashedBytes) {
 				String hex = Integer.toHexString(0xff & b);
 				if (hex.length() == 1) {
-					hexString.append('0');}
-				hexString.append(hex);}
+					hexString.append('0');
+				}
+				hexString.append(hex);
+			}
 			return hexString.toString();
+		} catch (NoSuchAlgorithmException e ) {
+			System.out.println("Error hashing password: " + e.getMessage());
+			return null;
 		}
-		catch (NoSuchAlgorithmException e ) {
-			System.out.println("Erorr hashing pasword: " + e.getMessage());
-			return null;}}
-	
+	}
     
     // Register a new user
     public boolean registerUser(User user) {
@@ -91,7 +99,8 @@ System.out.println("Error finding user by email: " + e.getMessage());}
     		return false;
     	}
         String sql = "INSERT INTO users (id, username, password, email) VALUES (?, ?, ?, ?)";
-        try (Connection conn = DatabaseConnection.getConnection();
+        // Using DatabaseConnection.getInstance().getConnection() to make sure connection is a singleton
+        try (Connection conn = DatabaseConnection.getInstance().getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
             
             int nextId = getNextId();
@@ -120,9 +129,9 @@ System.out.println("Error finding user by email: " + e.getMessage());}
     	
     	String hashedPassword = hashPassword(password);
     	
-    	
         String sql = "SELECT * FROM users WHERE username = ? AND password = ?";
-        try (Connection conn = DatabaseConnection.getConnection();
+        // Using DatabaseConnection.getInstance().getConnection() to make sure connection is a singleton
+        try (Connection conn = DatabaseConnection.getInstance().getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
             
             pstmt.setString(1, username);
@@ -146,7 +155,8 @@ System.out.println("Error finding user by email: " + e.getMessage());}
     // Find user by username
     public User findByUsername(String username) {
         String sql = "SELECT * FROM users WHERE username = ?";
-        try (Connection conn = DatabaseConnection.getConnection();
+        // Using DatabaseConnection.getInstance().getConnection() to make sure connection is a singleton
+        try (Connection conn = DatabaseConnection.getInstance().getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
             
             pstmt.setString(1, username);
@@ -169,7 +179,8 @@ System.out.println("Error finding user by email: " + e.getMessage());}
     // Get next available ID
     private int getNextId() {
         String sql = "SELECT COALESCE(MAX(id), 0) + 1 FROM users";
-        try (Connection conn = DatabaseConnection.getConnection();
+        // Using DatabaseConnection.getInstance().getConnection() to make sure connection is a singleton
+        try (Connection conn = DatabaseConnection.getInstance().getConnection();
              Statement stmt = conn.createStatement();
              ResultSet rs = stmt.executeQuery(sql)) {
             

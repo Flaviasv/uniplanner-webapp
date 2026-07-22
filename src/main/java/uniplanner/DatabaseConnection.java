@@ -7,17 +7,31 @@ import java.sql.Statement;
 
 public class DatabaseConnection {
     
+    private static DatabaseConnection instance;
     private static final String URL = "jdbc:hsqldb:file:database/uniplanner_db;shutdown=true";
     private static final String USER = "sa";
     private static final String PASSWORD = "";
     
-    public static Connection getConnection() throws SQLException {
+    // Private constructor - driver registered once
+    private DatabaseConnection() {
         try {
             Class.forName("org.hsqldb.jdbc.JDBCDriver");
         } catch (ClassNotFoundException e) {
             System.out.println("HSQLDB Driver not found!");
             e.printStackTrace();
         }
+    }
+    
+    // Thread-safe Singleton getInstance method
+    public static synchronized DatabaseConnection getInstance() {
+        if (instance == null) {
+            instance = new DatabaseConnection();
+        }
+        return instance;
+    }
+    
+    // Instance method to get connection
+    public Connection getConnection() throws SQLException {
         return DriverManager.getConnection(URL, USER, PASSWORD);
     }
     
@@ -40,7 +54,7 @@ public class DatabaseConnection {
                 + "FOREIGN KEY (userId) REFERENCES users(id) ON DELETE CASCADE"
                 + ")";
         
-        try (Connection conn = getConnection();
+        try (Connection conn = DatabaseConnection.getInstance().getConnection();
              Statement stmt = conn.createStatement()) {
             stmt.executeUpdate(userTable);
             stmt.executeUpdate(taskTable);

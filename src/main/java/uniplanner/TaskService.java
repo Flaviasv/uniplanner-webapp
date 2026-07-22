@@ -61,7 +61,8 @@ return input == null || input.trim().isEmpty();}
     	}
     	
         String sql = "INSERT INTO tasks (id, title, dueDate, priority, status, course, userId) VALUES (?, ?, ?, ?, ?, ?, ?)";
-        try (Connection conn = DatabaseConnection.getConnection();
+        // Using DatabaseConnection.getInstance().getConnection() to make sure connection is a singleton
+        try (Connection conn = DatabaseConnection.getInstance().getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
             
             int nextId = getNextId();
@@ -92,7 +93,8 @@ return input == null || input.trim().isEmpty();}
         	return tasks;
         }
         String sql = "SELECT * FROM tasks WHERE userId = ? ORDER BY dueDate ASC";
-        try (Connection conn = DatabaseConnection.getConnection();
+        // Using DatabaseConnection.getInstance().getConnection() to make sure connection is a singleton
+        try (Connection conn = DatabaseConnection.getInstance().getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
             
             pstmt.setInt(1, userId);
@@ -132,7 +134,8 @@ return input == null || input.trim().isEmpty();}
     	
     	
         String sql = "UPDATE tasks SET title = ?, dueDate = ?, priority = ?, status = ?, course = ? WHERE id = ? AND userId = ?";
-        try (Connection conn = DatabaseConnection.getConnection();
+        // Using DatabaseConnection.getInstance().getConnection() to make sure connection is a singleton
+        try (Connection conn = DatabaseConnection.getInstance().getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
             
             pstmt.setString(1, task.getTitle());
@@ -167,7 +170,8 @@ return input == null || input.trim().isEmpty();}
     	
     	//added userID validation as well so users can only affect their own tasks
         String sql = "DELETE FROM tasks WHERE id = ? and userId = ?";
-        try (Connection conn = DatabaseConnection.getConnection();
+        // Using DatabaseConnection.getInstance().getConnection() to make sure connection is a singleton
+        try (Connection conn = DatabaseConnection.getInstance().getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
             
             pstmt.setInt(1, taskId);
@@ -184,7 +188,8 @@ return input == null || input.trim().isEmpty();}
     // Get next available ID
     private int getNextId() {
         String sql = "SELECT COALESCE(MAX(id), 0) + 1 FROM tasks";
-        try (Connection conn = DatabaseConnection.getConnection();
+        // Using DatabaseConnection.getInstance().getConnection() to make sure connection is a singleton
+        try (Connection conn = DatabaseConnection.getInstance().getConnection();
              Statement stmt = conn.createStatement();
              ResultSet rs = stmt.executeQuery(sql)) {
             
