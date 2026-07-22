@@ -8,55 +8,28 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
+import uniplanner.business.TaskValidator;
+import uniplanner.business.Validator;
+
+
 public class TaskService {
     
-	//Validation method
-	public boolean validateTask(Task task) {
-		if (task == null) {
-			return false;
+	//handles the business logic externally
+		private final Validator<Task> validator;
+		public TaskService() {
+			this(new TaskValidator());
 		}
-		if (isBlank(task.getTitle())) {
-			return false;
+		
+		public TaskService(Validator<Task> validator) {
+			this.validator=validator;
 		}
-		if (task.getDueDate() == null) {
-			return false;
-		}
-		if (isBlank(task.getCourse())) {
-			return false;
-		}
-		if (task.getUserId() <= 0) {
-			return false;
-		}
-		if(!isValidPriority(task.getPriority())) {
-			return false;
-		}
-		if(!isValidStatus(task.getStatus()))
-		{return false;
-		}
-		return true;
-	}
-	
-	//isBlank helper method
-	public boolean isBlank(String input) {
-return input == null || input.trim().isEmpty();}
-	
-	
-	// priority validation helper method
-	public boolean isValidPriority(String priority) {
-		return priority != null && (priority.equals("High") || priority.equals("Medium") || priority.equals("Low"));}
-	
-	//another for status validation
-	public boolean isValidStatus(String status) {
-		return status != null && (status.equals("To Do") || status.equals("In Progress") || status.equals("Completed") );
-				
-	}
 	
 	
     // Add a new task
     public boolean addTask(Task task) {
     	
     	//added validation to addTask
-    	if (!validateTask(task)) {System.out.println("Task validation failed, task was not added");
+    	if (!validator.validate(task)) {System.out.println("Task validation failed, task was not added");
     	return false;
     	}
     	
@@ -122,7 +95,7 @@ return input == null || input.trim().isEmpty();}
     public boolean updateTask(Task task) {
     	
     	//validation for task again
-    	if(!validateTask(task)) {
+    	if(!validator.validate(task)) {
     		System.out.println("Task validation failed, task was not updated");
     		return false;
     	}

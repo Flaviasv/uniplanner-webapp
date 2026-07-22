@@ -5,43 +5,31 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
+
+//bringing the business logic back in
+import uniplanner.business.UserValidator;
+import uniplanner.business.Validator;
+import uniplanner.business.InputChecks;
+import uniplanner.business.PasswordHasher;
 
 public class UserService {
 	
 	
-	//main validation method for users
-	public boolean validateUser(User user) {
-		if (user == null) {
-			return false;
-		}
-		if (isBlank(user.getUsername())) {
-			return false;
-		}
-		if (isBlank(user.getPassword())) {
-			return false;
-		}
-		if(!isValidEmail(user.getEmail())) {
-			return false;
-		}
-		return true;
+	//handles the business logic externally
+	private final Validator<User> validator;
+	public UserService() {
+		this(new UserValidator());
 	}
 	
-	//some helper validation methods
-	public boolean isValidEmail(String email) {
-		if(isBlank(email)) {
-			return false;
-		}
-		//checks for format blank @ blank. blank with at least 2 letters in the domain 
-		return email.matches("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
-				
+	public UserService(Validator<User> validator) {
+		this.validator=validator;
 	}
-	public boolean isBlank(String input) {
-		return input == null || input.trim().isEmpty();
-	}
+	//handles password hashing externally
+	private final PasswordHasher passwordHasher = new PasswordHasher();
+	
+	
 	public User findByEmail(String email) {
-		if(isBlank(email)) {
+		if(InputChecks.isBlank(email)) {
 			return null;
 		}
 		String sql = "SELECT * FROM users WHERE email = ?";
@@ -59,33 +47,13 @@ public class UserService {
 		return null;
 	}
 			
-	public String hashPassword(String password) {
-		if(isBlank(password)) {
-			return null;
-		}
-		try {
-			MessageDigest digest = MessageDigest.getInstance("SHA-256");
-			byte[] hashedBytes = digest.digest(password.getBytes());
-			StringBuilder hexString = new StringBuilder();
-			for (byte b : hashedBytes) {
-				String hex = Integer.toHexString(0xff & b);
-				if (hex.length() == 1) {
-					hexString.append('0');
-				}
-				hexString.append(hex);
-			}
-			return hexString.toString();
-		} catch (NoSuchAlgorithmException e ) {
-			System.out.println("Error hashing password: " + e.getMessage());
-			return null;
-		}
-	}
+	
     
     // Register a new user
     public boolean registerUser(User user) {
     	
-    	//checks fields are all valid
-    	if(!validateUser(user)) {
+    	//checks fields are all valid, now uses external class
+    	if(!validator.validate(user)) {
     		System.out.println("User validation failed, user not registered");
     		return false;
     	}
@@ -106,7 +74,7 @@ public class UserService {
             int nextId = getNextId();
             pstmt.setInt(1, nextId);
             pstmt.setString(2, user.getUsername());
-            pstmt.setString(3, hashPassword(user.getPassword()));
+            pstmt.setString(3, passwordHasher.hashPassword(user.getPassword()));
             pstmt.setString(4, user.getEmail());
             pstmt.executeUpdate();
             
@@ -122,12 +90,12 @@ public class UserService {
     // Login - find user by username and password
     public User loginUser(String username, String password) {
     	
-    	if(isBlank(username)||isBlank(password)) {
+    	if(InputChecks.isBlank(username)||InputChecks.isBlank(password)) {
     		System.out.println("Username and password required for login");
     		return null;
     	}
     	
-    	String hashedPassword = hashPassword(password);
+    	String hashedPassword = passwordHasher.hashPassword(password);
     	
         String sql = "SELECT * FROM users WHERE username = ? AND password = ?";
         // Using DatabaseConnection.getInstance().getConnection() to make sure connection is a singleton
