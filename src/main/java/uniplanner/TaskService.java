@@ -8,60 +8,34 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
+import uniplanner.business.TaskValidator;
+import uniplanner.business.Validator;
+
+
 public class TaskService {
     
-	//Validation method
-	public boolean validateTask(Task task) {
-		if (task == null) {
-			return false;
+	//handles the business logic externally
+		private final Validator<Task> validator;
+		public TaskService() {
+			this(new TaskValidator());
 		}
-		if (isBlank(task.getTitle())) {
-			return false;
+		
+		public TaskService(Validator<Task> validator) {
+			this.validator=validator;
 		}
-		if (task.getDueDate() == null) {
-			return false;
-		}
-		if (isBlank(task.getCourse())) {
-			return false;
-		}
-		if (task.getUserId() <= 0) {
-			return false;
-		}
-		if(!isValidPriority(task.getPriority())) {
-			return false;
-		}
-		if(!isValidStatus(task.getStatus()))
-		{return false;
-		}
-		return true;
-	}
-	
-	//isBlank helper method
-	public boolean isBlank(String input) {
-return input == null || input.trim().isEmpty();}
-	
-	
-	// priority validation helper method
-	public boolean isValidPriority(String priority) {
-		return priority != null && (priority.equals("High") || priority.equals("Medium") || priority.equals("Low"));}
-	
-	//another for status validation
-	public boolean isValidStatus(String status) {
-		return status != null && (status.equals("To Do") || status.equals("In Progress") || status.equals("Completed") );
-				
-	}
 	
 	
     // Add a new task
     public boolean addTask(Task task) {
     	
     	//added validation to addTask
-    	if (!validateTask(task)) {System.out.println("Task validation failed, task was not added");
+    	if (!validator.validate(task)) {System.out.println("Task validation failed, task was not added");
     	return false;
     	}
     	
         String sql = "INSERT INTO tasks (id, title, dueDate, priority, status, course, userId) VALUES (?, ?, ?, ?, ?, ?, ?)";
-        try (Connection conn = DatabaseConnection.getConnection();
+        // Using DatabaseConnection.getInstance().getConnection() to make sure connection is a singleton
+        try (Connection conn = DatabaseConnection.getInstance().getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
             
             int nextId = getNextId();
@@ -92,7 +66,8 @@ return input == null || input.trim().isEmpty();}
         	return tasks;
         }
         String sql = "SELECT * FROM tasks WHERE userId = ? ORDER BY dueDate ASC";
-        try (Connection conn = DatabaseConnection.getConnection();
+        // Using DatabaseConnection.getInstance().getConnection() to make sure connection is a singleton
+        try (Connection conn = DatabaseConnection.getInstance().getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
             
             pstmt.setInt(1, userId);
@@ -120,7 +95,7 @@ return input == null || input.trim().isEmpty();}
     public boolean updateTask(Task task) {
     	
     	//validation for task again
-    	if(!validateTask(task)) {
+    	if(!validator.validate(task)) {
     		System.out.println("Task validation failed, task was not updated");
     		return false;
     	}
@@ -132,7 +107,8 @@ return input == null || input.trim().isEmpty();}
     	
     	
         String sql = "UPDATE tasks SET title = ?, dueDate = ?, priority = ?, status = ?, course = ? WHERE id = ? AND userId = ?";
-        try (Connection conn = DatabaseConnection.getConnection();
+        // Using DatabaseConnection.getInstance().getConnection() to make sure connection is a singleton
+        try (Connection conn = DatabaseConnection.getInstance().getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
             
             pstmt.setString(1, task.getTitle());
@@ -167,7 +143,8 @@ return input == null || input.trim().isEmpty();}
     	
     	//added userID validation as well so users can only affect their own tasks
         String sql = "DELETE FROM tasks WHERE id = ? and userId = ?";
-        try (Connection conn = DatabaseConnection.getConnection();
+        // Using DatabaseConnection.getInstance().getConnection() to make sure connection is a singleton
+        try (Connection conn = DatabaseConnection.getInstance().getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
             
             pstmt.setInt(1, taskId);
@@ -184,7 +161,8 @@ return input == null || input.trim().isEmpty();}
     // Get next available ID
     private int getNextId() {
         String sql = "SELECT COALESCE(MAX(id), 0) + 1 FROM tasks";
-        try (Connection conn = DatabaseConnection.getConnection();
+        // Using DatabaseConnection.getInstance().getConnection() to make sure connection is a singleton
+        try (Connection conn = DatabaseConnection.getInstance().getConnection();
              Statement stmt = conn.createStatement();
              ResultSet rs = stmt.executeQuery(sql)) {
             

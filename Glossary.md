@@ -8,10 +8,13 @@
 
 ## DatabaseConnection.java
 
+*DatabaseConnection now uses the Singleton pattern with lazy initialization. The JDBC driver is registered only once in the private constructor. The `synchronized` keyword ensures thread-safety in a web environment.*
+
 | Method | Description | Returns |
 |--------|-------------|---------|
-| `getConnection()` | Establishes connection to HSQLDB | `Connection` |
-| `createTables()` | Creates `users` and `tasks` tables if they do not exist | `void` |
+| `getInstance()` | Returns the single instance of DatabaseConnection (Singleton pattern with lazy initialization). Thread-safe using `synchronized`. | `DatabaseConnection` |
+| `getConnection()` | Establishes connection to HSQLDB. Now an instance method (called via `getInstance().getConnection()`). | `Connection` |
+| `createTables()` | Creates `users` and `tasks` tables if they do not exist. Uses `getInstance()` to obtain the connection. | `void` |
 
 ---
 
