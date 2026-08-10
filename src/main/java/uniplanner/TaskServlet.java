@@ -89,7 +89,7 @@ public class TaskServlet extends HttpServlet {
 			return;
 		}
 
-		// running this on a new thread so logging doesnt block the request
+		// logging on a new thread so there's no wait
 		final String logAction = action;
 		final String logUser = user.getUsername();
 		new Thread(() -> {

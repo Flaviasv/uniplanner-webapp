@@ -28,8 +28,7 @@ public class DashboardServlet extends HttpServlet {
         TaskService service = new TaskService();
         List<Task> taskList = service.getTasksByUserId(user.getId());
 
-        // Splitting the tasks by status used to happen in dashboard.jsp
-        //It was looping through tasks 3 times there and now dashboard.jsp just gets the lists already sorted
+        // Sorts into 3 lists for the kanban columns
         List<Task> todoTasks = new ArrayList<>();
         List<Task> inProgressTasks = new ArrayList<>();
         List<Task> completedTasks = new ArrayList<>();
@@ -56,8 +55,7 @@ public class DashboardServlet extends HttpServlet {
         request.getRequestDispatcher("/dashboard.jsp").forward(request, response);
     }
 
-    // Calendar building logic that used to be in dashboard.jsp as a big scriptlet
-    // moved it here since it made more sense in the servlet than in the view
+    // builds the calendar grid for the current month
     private List<CalendarDay> buildCalendar(List<Task> taskList) {
         List<CalendarDay> days = new ArrayList<>();
 
@@ -66,7 +64,6 @@ public class DashboardServlet extends HttpServlet {
         int daysInMonth = today.lengthOfMonth();
         int startDay = firstOfMonth.getDayOfWeek().getValue() % 7;
 
-        //placeholders for the days that are before the 1st of the month
         for (int i = 0; i < startDay; i++) {
             days.add(null);
         }

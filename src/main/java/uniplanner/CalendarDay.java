@@ -3,8 +3,7 @@ package uniplanner;
 import java.util.ArrayList;
 import java.util.List;
 
-// holds the info for a single day in the calendar view.
-// I moved this logic out of dashboard.jsp so its not doing it there.
+//one day on the calendar that holds the tasks due
 public class CalendarDay {
 
     private int dayNumber;

@@ -209,7 +209,7 @@
         </tr>
         <tr>
         <%
-        //calendar grid is already built in Dashboardservlet now so this just prints it.
+        //Built in Dashboardservlet so this just prints it
             int cellCount = 0;
             for (CalendarDay calDay : calendarDays) {
                 if (calDay == null) {
