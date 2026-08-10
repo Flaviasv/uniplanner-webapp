@@ -1,8 +1,12 @@
-<%@ page import="uniplanner.User, uniplanner.Task, java.util.List" %>
+<%@ page import="uniplanner.User, uniplanner.Task, uniplanner.CalendarDay, java.util.List" %>
 <%@ page contentType="text/html; charset=UTF-8" %>
 <%
     User user = (User) session.getAttribute("user");
-    List<Task> tasks = (List<Task>) request.getAttribute("tasks");
+    List<Task> todoTasks = (List<Task>) request.getAttribute("todoTasks");
+    List<Task> inProgressTasks = (List<Task>) request.getAttribute("inProgressTasks");
+    List<Task> completedTasks = (List<Task>) request.getAttribute("completedTasks");
+    List<CalendarDay> calendarDays = (List<CalendarDay>) request.getAttribute("calendarDays");
+    String calendarMonth = (String) request.getAttribute("calendarMonth");
 %>
 <!DOCTYPE html>
 <html>
@@ -107,8 +111,7 @@
             <td>
                 <div class="colhead">To Do</div>
                 <%
-                    for (Task t : tasks) {
-                        if (t.getStatus().equals("To Do")) {
+                    for (Task t : todoTasks) {
                 %>
                 <div class="task">
                     <div class="name"><%= t.getTitle() %></div>
@@ -129,13 +132,12 @@
                         <input type="submit" value="Delete">
                     </form>
               </div>
-                <% } } %>
+                <% } %>
             </td>
             <td>
                 <div class="colhead">In Progress</div>
                 <%
-                    for (Task t : tasks) {
-                        if (t.getStatus().equals("In Progress")) {
+                    for (Task t : inProgressTasks) {
                 %>
                 <div class="task">
                     <div class="name"><%= t.getTitle() %></div>
@@ -162,13 +164,12 @@
                         	<input type="submit" value="Delete">
                     </form>
                 </div>
-                <% } } %>
+                <% } %>
             </td>
             <td>
                 <div class="colhead">Completed</div>
                 <%
-                    for (Task t : tasks) {
-                        if (t.getStatus().equals("Completed")) {
+                    for (Task t : completedTasks) {
                 %>
                 <div class="task">
                     <div class="name"><%= t.getTitle() %></div>
@@ -189,19 +190,13 @@
                         <input type="submit" value="Delete">
                   </form>
                 </div>
-                <% } } %>
+                <% } %>
             </td>
         </tr>
     </table>
 
     <h3>Calendar</h3>
-    <%
-        java.time.LocalDate today = java.time.LocalDate.now();
-        java.time.LocalDate firstOfMonth = today.withDayOfMonth(1);
-        int daysInMonth = today.lengthOfMonth();
-        int startDay = firstOfMonth.getDayOfWeek().getValue() % 7;
-    %>
-    <p><%= today.getMonth() %> <%= today.getYear() %></p>
+    <p><%= calendarMonth %></p>
     <table class="calendar">
         <tr>
             <th>Sun</th>
@@ -214,26 +209,23 @@
         </tr>
         <tr>
         <%
+        //calendar grid is already built in Dashboardservlet now so this just prints it.
             int cellCount = 0;
-            for (int i = 0; i < startDay; i++) {
-                out.println("<td></td>");
-                cellCount++;
-            }
-            for (int day = 1; day <= daysInMonth; day++) {
-                java.time.LocalDate cellDate = firstOfMonth.withDayOfMonth(day);
-                boolean isToday = cellDate.equals(today);
-                if (isToday) {
-                    out.println("<td class='today'>");
+            for (CalendarDay calDay : calendarDays) {
+                if (calDay == null) {
+                    out.println("<td></td>");
                 } else {
-                    out.println("<td>");
-                }
-                out.println(day);
-                for (Task t : tasks) {
-                    if (t.getDueDate() != null && t.getDueDate().equals(cellDate)) {
+                    if (calDay.isToday()) {
+                        out.println("<td class='today'>");
+                    } else {
+                        out.println("<td>");
+                    }
+                    out.println(calDay.getDayNumber());
+                    for (Task t : calDay.getTasksDue()) {
                         out.println("<div class='caltask'>" + t.getTitle() + "</div>");
                     }
+                    out.println("</td>");
                 }
-                out.println("</td>");
                 cellCount++;
                 if (cellCount % 7 == 0) {
                     out.println("</tr><tr>");

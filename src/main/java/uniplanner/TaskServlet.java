@@ -88,6 +88,14 @@ public class TaskServlet extends HttpServlet {
 			response.sendRedirect(request.getContextPath() + "/dashboard");
 			return;
 		}
+
+		// running this on a new thread so logging doesnt block the request
+		final String logAction = action;
+		final String logUser = user.getUsername();
+		new Thread(() -> {
+			System.out.println("[audit log] user '" + logUser + "' did action '" + logAction + "'");
+		}).start();
+
 		command.execute(request, response, user, service);
 	}
 }
