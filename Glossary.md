@@ -18,6 +18,28 @@
 
 ---
 
+### UserDao.java (NEW - DAO Pattern)
+
+| Method | Parameters | Description | Returns |
+|--------|------------|-------------|---------|
+| `registerUser()` | `User user` | Inserts a new user into the database | `boolean` |
+| `loginUser()` | `String username, String password` | Authenticates a user by username and password | `User` or `null` |
+| `findByUsername()` | `String username` | Searches for a user by username | `User` or `null` |
+| `findByEmail()` | `String email` | Searches for a user by email | `User` or `null` |
+
+---
+
+### TaskDao.java (NEW - DAO Pattern)
+
+| Method | Parameters | Description | Returns |
+|--------|------------|-------------|---------|
+| `addTask()` | `Task task` | Inserts a new task into the database | `boolean` |
+| `getTasksByUserId()` | `int userId` | Retrieves all tasks for a user (ordered by due date) | `List<Task>` |
+| `updateTask()` | `Task task` | Updates an existing task | `boolean` |
+| `deleteTask()` | `int taskId, int userId` | Deletes a task by its ID and userId (ensures ownership) | `boolean` |
+
+---
+
 ## User.java (Model)
 
 ### Fields
@@ -91,24 +113,27 @@
 
 ---
 
-## UserService.java
+### UserService.java (Refactored - JDBC removed)
 
-| Method | Parameters | Description | Returns |
-|--------|------------|-------------|---------|
-| `registerUser()` | `User user` | Inserts a new user into the database | `boolean` |
-| `loginUser()` | `String username, String password` | Authenticates a user | `User` or `null` |
-| `findByUsername()` | `String username` | Searches for a user by username | `User` or `null` |
+| Method | Description | Change |
+|--------|-------------|--------|
+| `registerUser()` | Registers a new user | ✅ Now uses `UserDao` |
+| `loginUser()` | Authenticates a user | ✅ Now uses `UserDao` |
+| `findByUsername()` | Finds a user by username | ✅ Now uses `UserDao` |
+| `findByEmail()` | Finds a user by email | ✅ Now uses `UserDao` |
+| ~~`getNextId()`~~ | ~~Get next available ID~~ | ❌ Removed (moved to `UserDao`) |
 
 ---
 
-## TaskService.java
+### TaskService.java (Refactored - JDBC removed)
 
-| Method | Parameters | Description | Returns |
-|--------|------------|-------------|---------|
-| `addTask()` | `Task task` | Inserts a new task into the database | `boolean` |
-| `getTasksByUserId()` | `int userId` | Retrieves all tasks for a user (ordered by due date) | `List<Task>` |
-| `updateTask()` | `Task task` | Updates an existing task | `boolean` |
-| `deleteTask()` | `int taskId` | Deletes a task by its ID | `boolean` |
+| Method | Description | Change |
+|--------|-------------|--------|
+| `addTask()` | Adds a new task | ✅ Now uses `TaskDao` |
+| `getTasksByUserId()` | Gets all tasks for a user | ✅ Now uses `TaskDao` |
+| `updateTask()` | Updates an existing task | ✅ Now uses `TaskDao` |
+| `deleteTask()` | Deletes a task | ✅ Now uses `TaskDao` |
+| ~~`getNextId()`~~ | ~~Get next available ID~~ | ❌ Removed (moved to `TaskDao`) |
 
 ---
 
