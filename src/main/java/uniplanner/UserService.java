@@ -34,19 +34,22 @@ public class UserService {
 	
 	// Register a new user
 	public boolean registerUser(User user) {
-		if (!validator.validate(user)) {
-			System.out.println("User validation failed, user not registered");
-			return false;
-		}
-		if (findByUsername(user.getUsername()) != null) {
-			System.out.println("Username already exists, user not registered");
-			return false;
-		}
-		if (findByEmail(user.getEmail()) != null) {
-			System.out.println("Email already exists, user not registered");
-			return false;
-		}
-		return userDao.registerUser(user);
+	    if (!validator.validate(user)) {
+	        System.out.println("User validation failed, user not registered");
+	        return false;
+	    }
+	    if (findByUsername(user.getUsername()) != null) {
+	        System.out.println("Username already exists, user not registered");
+	        return false;
+	    }
+	    if (findByEmail(user.getEmail()) != null) {
+	        System.out.println("Email already exists, user not registered");
+	        return false;
+	    }
+	    
+	    // Hash the password before saving
+	    user.setPassword(passwordHasher.hashPassword(user.getPassword()));
+	    return userDao.registerUser(user);
 	}
 	
 	// Login - authenticate user
