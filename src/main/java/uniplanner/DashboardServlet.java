@@ -1,6 +1,8 @@
 package uniplanner;
 
 import java.io.IOException;
+import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
@@ -26,7 +28,58 @@ public class DashboardServlet extends HttpServlet {
         TaskService service = new TaskService();
         List<Task> taskList = service.getTasksByUserId(user.getId());
 
+        // Sorts into 3 lists for the kanban columns
+        List<Task> todoTasks = new ArrayList<>();
+        List<Task> inProgressTasks = new ArrayList<>();
+        List<Task> completedTasks = new ArrayList<>();
+        for (Task t : taskList) {
+            if (t.getStatus().equals("To Do")) {
+                todoTasks.add(t);
+            } else if (t.getStatus().equals("In Progress")) {
+                inProgressTasks.add(t);
+            } else if (t.getStatus().equals("Completed")) {
+                completedTasks.add(t);
+            }
+        }
+
+        List<CalendarDay> calendarDays = buildCalendar(taskList);
+        LocalDate today = LocalDate.now();
+
         request.setAttribute("tasks", taskList);
+        request.setAttribute("todoTasks", todoTasks);
+        request.setAttribute("inProgressTasks", inProgressTasks);
+        request.setAttribute("completedTasks", completedTasks);
+        request.setAttribute("calendarDays", calendarDays);
+        request.setAttribute("calendarMonth", today.getMonth() + " " + today.getYear());
+
         request.getRequestDispatcher("/dashboard.jsp").forward(request, response);
+    }
+
+    // builds the calendar grid for the current month
+    private List<CalendarDay> buildCalendar(List<Task> taskList) {
+        List<CalendarDay> days = new ArrayList<>();
+
+        LocalDate today = LocalDate.now();
+        LocalDate firstOfMonth = today.withDayOfMonth(1);
+        int daysInMonth = today.lengthOfMonth();
+        int startDay = firstOfMonth.getDayOfWeek().getValue() % 7;
+
+        for (int i = 0; i < startDay; i++) {
+            days.add(null);
+        }
+
+        for (int day = 1; day <= daysInMonth; day++) {
+            LocalDate cellDate = firstOfMonth.withDayOfMonth(day);
+            CalendarDay calDay = new CalendarDay(day, cellDate.equals(today));
+
+            for (Task t : taskList) {
+                if (t.getDueDate() != null && t.getDueDate().equals(cellDate)) {
+                    calDay.addTask(t);
+                }
+            }
+            days.add(calDay);
+        }
+
+        return days;
     }
 }
